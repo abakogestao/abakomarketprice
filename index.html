@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abako MarketPrice</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; transition: background-color 0.4s ease; padding-top: 80px; }
+        .marketplace-card { transition: all 0.3s ease; cursor: pointer; border-width: 2px; }
+        .dynamic-bg { transition: background-color 0.4s ease, border-color 0.4s ease; }
+        .dynamic-text { transition: color 0.4s ease; }
+        header { position: fixed; top: 0; left: 0; right: 0; z-index: 50; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 flex flex-col min-h-screen">
+
+    <!-- Header Fixo -->
+    <header class="bg-white shadow-md py-4">
+        <div class="container mx-auto px-4 flex justify-between items-center">
+            <h1 class="text-2xl font-bold dynamic-text text-indigo-600 flex items-center gap-2" id="main-logo">
+                <i class="fas fa-calculator"></i> Abako MarketPrice
+            </h1>
+            <span class="text-sm text-gray-500 font-bold bg-gray-100 px-3 py-1 rounded-full">v3.2</span>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-10 max-w-5xl flex-grow">
+        
+        <div class="text-center mb-10">
+            <h2 class="text-3xl font-extrabold text-gray-900 sm:text-4xl">Calculadora de Margem de Venda</h2>
+            <p class="mt-4 text-lg text-gray-600">O preço ideal baseado nas taxas reais de cada canal.</p>
+        </div>
+
+        <!-- Menu Dinâmico de Marketplaces -->
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-10">
+            <button onclick="selectPlatform('shopee')" id="btn-shopee" class="marketplace-card p-4 bg-white border-gray-100 rounded-xl shadow-sm hover:shadow-md flex flex-col items-center gap-2">
+                <i class="fas fa-shopping-bag text-orange-500 text-2xl"></i>
+                <span class="font-semibold text-orange-600">Shopee</span>
+            </button>
+            <button onclick="selectPlatform('ml')" id="btn-ml" class="marketplace-card p-4 bg-white border-gray-100 rounded-xl shadow-sm hover:shadow-md flex flex-col items-center gap-2">
+                <i class="fas fa-handshake text-yellow-500 text-2xl"></i>
+                <span class="font-semibold text-yellow-600">M. Livre</span>
+            </button>
+            <button onclick="selectPlatform('amazon')" id="btn-amazon" class="marketplace-card p-4 bg-white border-gray-100 rounded-xl shadow-sm hover:shadow-md flex flex-col items-center gap-2">
+                <i class="fab fa-amazon text-gray-900 text-2xl"></i>
+                <span class="font-semibold text-gray-900">Amazon</span>
+            </button>
+            <button onclick="selectPlatform('tiktok')" id="btn-tiktok" class="marketplace-card p-4 bg-white border-gray-100 rounded-xl shadow-sm hover:shadow-md flex flex-col items-center gap-2">
+                <i class="fab fa-tiktok text-black text-2xl"></i>
+                <span class="font-semibold text-pink-600">TikTok</span>
+            </button>
+            <!-- AliExpress -->
+            <button onclick="selectPlatform('aliexpress')" id="btn-aliexpress" class="marketplace-card p-4 bg-white border-gray-100 rounded-xl shadow-sm hover:shadow-md flex flex-col items-center gap-2">
+                <i class="fas fa-bolt text-red-600 text-2xl"></i>
+                <span class="font-semibold text-red-600">AliExpress</span>
+            </button>
+            <!-- Magazine Luiza -->
+            <button onclick="selectPlatform('magalu')" id="btn-magalu" class="marketplace-card p-4 bg-white border-gray-100 rounded-xl shadow-sm hover:shadow-md flex flex-col items-center gap-2">
+                <i class="fas fa-star text-blue-500 text-2xl"></i>
+                <span class="font-semibold text-blue-600">Magalu</span>
+            </button>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-8">
+            <!-- Formulário -->
+            <div class="bg-white p-8 rounded-2xl shadow-lg border border-gray-100">
+                <h3 class="text-xl font-bold mb-6 flex items-center gap-2">
+                    <i class="fas fa-edit dynamic-text text-indigo-500" id="icon-form"></i> Entrada de Dados
+                </h3>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Custo Unitário do Produto (R$)</label>
+                        <input type="number" id="cost" placeholder="0,00" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:outline-none transition">
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Comissão Canal (%)</label>
+                            <input type="number" id="manual-comm" placeholder="18" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:outline-none transition">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Taxa Fixa (R$)</label>
+                            <input type="number" id="manual-fixed" placeholder="3.00" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:outline-none transition">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Impostos sobre a Venda (%)</label>
+                        <input type="number" id="tax" placeholder="Ex: 6" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Margem de Lucro Desejada (%)</label>
+                        <input type="number" id="margin" placeholder="Ex: 20" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Frete e Embalagem (R$)</label>
+                        <input type="number" id="shipping" placeholder="0,00" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:outline-none transition">
+                    </div>
+                    
+                    <a href="https://mpago.la/1rYprSD" target="_blank" class="w-full mt-6 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold py-3 rounded-xl shadow flex items-center justify-center gap-2 transition-all">
+                        <i class="fas fa-heart text-white"></i> Contribuir com o Projeto
+                    </a>
+
+                    <button onclick="calculate()" id="btn-calc" class="w-full bg-indigo-600 hover:opacity-90 text-white font-bold py-4 rounded-xl shadow-lg transform active:scale-95 flex items-center justify-center gap-2">
+                        <i class="fas fa-calculator"></i> CALCULAR AGORA
+                    </button>
+                </div>
+            </div>
+
+            <!-- Resultado Dinâmico -->
+            <div id="result-box" class="dynamic-bg bg-indigo-600 p-8 rounded-2xl shadow-lg text-white flex flex-col relative overflow-hidden">
+                <div class="relative z-10">
+                    <h3 class="text-xl font-semibold opacity-90 mb-1">Preço de Venda Sugerido</h3>
+                    <div class="text-5xl font-bold mb-8" id="result-price">R$ 0,00</div>
+                    
+                    <div class="bg-black/10 rounded-xl p-5 space-y-4 backdrop-blur-sm border border-white/10">
+                        <h4 class="text-sm font-bold uppercase tracking-wider opacity-80 border-b border-white/20 pb-2">Detalhamento do Cálculo</h4>
+                        
+                        <div class="space-y-2 text-sm">
+                            <div class="flex justify-between">
+                                <span class="opacity-80">Comissão (<span id="res-comm-pct">0</span>%):</span>
+                                <span id="det-comm">R$ 0,00</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="opacity-80">Imposto Pago:</span>
+                                <span id="det-tax">R$ 0,00</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="opacity-80">Taxa Fixa Canal:</span>
+                                <span id="res-fixed-display">R$ 0,00</span>
+                            </div>
+                            <div class="flex justify-between border-t border-white/20 pt-2 mt-2 font-bold text-lg">
+                                <span>LUCRO LÍQUIDO:</span>
+                                <span id="res-profit">R$ 0,00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-white/10 rounded-full"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="bg-white border-t border-gray-200 py-6 mt-10">
+        <div class="container mx-auto px-4 text-center">
+            <p class="text-gray-500 text-sm">
+                &copy; 2026 <strong>Abako MarketPrice</strong>. Desenvolvido para Precificacao de marketplaces.
+            </p>
+            <p class="text-gray-400 text-xs mt-1 font-medium uppercase tracking-widest">
+                Por Renato De Carvalho
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        const themes = {
+            shopee: { color: '#EE4D2D', comm: 18, fixed: 3, focus: 'focus:ring-orange-500' },
+            ml: { color: '#FFE600', textColor: '#333', btnText: '#333', comm: 16.5, fixed: 6, focus: 'focus:ring-yellow-400' },
+            amazon: { color: '#232F3E', comm: 15, fixed: 0, focus: 'focus:ring-gray-700' },
+            tiktok: { color: '#EE1D52', comm: 13, fixed: 2, focus: 'focus:ring-pink-500' },
+            aliexpress: { color: '#E62E04', comm: 10, fixed: 0, focus: 'focus:ring-red-600' },
+            magalu: { color: '#0086ff', comm: 16, fixed: 5, focus: 'focus:ring-blue-500' }
+        };
+
+        let currentPlatform = 'shopee';
+
+        function clearFields() {
+            document.getElementById('cost').value = "";
+            document.getElementById('tax').value = "";
+            document.getElementById('margin').value = "";
+            document.getElementById('shipping').value = "";
+            document.getElementById('result-price').innerText = "R$ 0,00";
+            document.getElementById('det-comm').innerText = "R$ 0,00";
+            document.getElementById('det-tax').innerText = "R$ 0,00";
+            document.getElementById('res-profit').innerText = "R$ 0,00";
+            document.getElementById('res-fixed-display').innerText = "R$ 0,00";
+            document.getElementById('res-comm-pct').innerText = "0";
+        }
+
+        function selectPlatform(platform) {
+            clearFields(); // Mantém a limpeza ao trocar de menu
+            currentPlatform = platform;
+            const theme = themes[platform];
+
+            document.querySelectorAll('.marketplace-card').forEach(card => {
+                card.classList.remove('border-2', 'shadow-md');
+                card.style.borderColor = '#F3F4F6';
+            });
+            const activeCard = document.getElementById(`btn-${platform}`);
+            activeCard.classList.add('border-2', 'shadow-md');
+            activeCard.style.borderColor = theme.color;
+
+            const resultBox = document.getElementById('result-box');
+            const btnCalc = document.getElementById('btn-calc');
+            const mainLogo = document.getElementById('main-logo');
+            const iconForm = document.getElementById('icon-form');
+
+            resultBox.style.backgroundColor = theme.color;
+            btnCalc.style.backgroundColor = theme.color;
+            mainLogo.style.color = theme.color;
+            iconForm.style.color = theme.color;
+
+            if (theme.textColor) {
+                resultBox.style.color = theme.textColor;
+                btnCalc.style.color = theme.btnText;
+            } else {
+                resultBox.style.color = 'white';
+                btnCalc.style.color = 'white';
+            }
+
+            document.getElementById('manual-comm').value = theme.comm;
+            document.getElementById('manual-fixed').value = theme.fixed;
+            document.getElementById('res-comm-pct').innerText = theme.comm;
+
+            document.querySelectorAll('input').forEach(input => {
+                input.className = `w-full p-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:outline-none transition ${theme.focus}`;
+            });
+        }
+
+        function calculate() {
+            const cost = parseFloat(document.getElementById('cost').value) || 0;
+            const taxPct = parseFloat(document.getElementById('tax').value) || 0;
+            const desiredMarginPct = parseFloat(document.getElementById('margin').value) || 0;
+            const shipping = parseFloat(document.getElementById('shipping').value) || 0;
+            const commPct = parseFloat(document.getElementById('manual-comm').value) || 0;
+            const fixedFee = parseFloat(document.getElementById('manual-fixed').value) || 0;
+
+            const totalVariablePct = (commPct + taxPct + desiredMarginPct) / 100;
+
+            if (totalVariablePct >= 1) {
+                alert("A soma das taxas variáveis ultrapassa 100%. Verifique os valores.");
+                return;
+            }
+
+            const finalPrice = (cost + shipping + fixedFee) / (1 - totalVariablePct);
+            const vComm = finalPrice * (commPct / 100);
+            const vTax = finalPrice * (taxPct / 100);
+            const vProfit = finalPrice * (desiredMarginPct / 100);
+
+            document.getElementById('result-price').innerText = finalPrice.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('res-comm-pct').innerText = commPct;
+            document.getElementById('det-comm').innerText = vComm.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('det-tax').innerText = vTax.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('res-fixed-display').innerText = fixedFee.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('res-profit').innerText = vProfit.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        selectPlatform('shopee');
+    </script>
+</body>
+</html>
